@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>K&V Gemini Rice Trading – POS Mockup</title>
+<style>
+:root{--bg:#f6f4ef;--sf:#fff;--tx:#23201a;--mu:#7a7468;--bd:#e3ded2;--ac:#2f6b3f;--ac2:#e8f1ea;--wn:#b4531a;--rd:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1915;--sf:#24221d;--tx:#efeadd;--mu:#a39d8e;--bd:#3a372f;--ac:#6fbf86;--ac2:#25382b;--wn:#e59a62;--rd:#f08a82}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--sf);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.top b{font-size:15px}.pill{font-size:12px;background:var(--ac2);color:var(--ac);padding:2px 10px;border-radius:99px}
+nav{display:flex;gap:4px;padding:8px 16px;overflow-x:auto;background:var(--sf);border-bottom:1px solid var(--bd)}
+nav button{white-space:nowrap}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:6px 12px;border-radius:8px}
+button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{padding:2px 8px;font-size:12px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px}
+h2{font-size:16px;margin:0 0 10px}h3{font-size:13px;margin:0 0 6px;color:var(--mu);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+input,select{font:inherit;width:100%;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx)}
+.r{display:grid;gap:8px;margin-bottom:8px}.c2{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1fr 1fr}
+.sc{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mu);font-weight:600;font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--ac2);color:var(--ac)}.tag.w{background:transparent;border:1px solid var(--wn);color:var(--wn)}.tag.d{background:transparent;border:1px solid var(--rd);color:var(--rd)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat div{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat span{font-size:12px;color:var(--mu);display:block}.stat b{font-size:20px}
+.rc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#fff;color:#111;border:1px dashed #999;padding:14px;border-radius:6px}
+.rc .l{display:flex;justify-content:space-between}.rc hr{border:0;border-top:1px dashed #999;margin:6px 0}.ct{text-align:center}
+.note{background:var(--ac2);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:12px;margin-bottom:12px}
+.login{max-width:380px;margin:60px auto}
+@media print{.top,nav,.noprint,.note,.sc{display:none!important}.card{border:0}}
+@media(max-width:640px){main{padding:10px}.r.c2,.r.c3{grid-template-columns:1fr}.r.line{grid-template-columns:1fr 1fr!important}.r.line>:first-child{grid-column:1/-1}input,select{font-size:16px}.stat b{font-size:17px}nav button{padding:8px 12px}.login{margin:20px auto}}
+</style></head>
+<body><div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script type="text/babel">
+const {useState,useMemo}=React;
+const P=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const PRICES={"SIN-25":1350,"JAS-25":1500,"DIN-25":1425,"PRM-50":2650,"NFA-50":2300,"BRK-25":1100};
+const NAMES={"SIN-25":"Sinandomeng 25kg","JAS-25":"Jasmine 25kg","DIN-25":"Dinorado 25kg","PRM-50":"Premium 50kg","NFA-50":"Well-milled 50kg","BRK-25":"Special Brokens 25kg"};
+const OTHERS=["","BDO","GCASH","BALANCE","Pick-up Only","c/o Ate Karen","c/o PJ","Lalamove"];
+const lt=l=>l.qty*l.price*(l.type==="RETURN"?-1:1);
+const tot=s=>s.lines.reduce((a,l)=>a+lt(l),0);
+const SEED=[
+ {si:1001,shift:"AM",customer:"Aling Nena Store",cashier:"Cashier 1",lines:[{code:"SIN-25",type:"SALE",qty:10,price:1350},{code:"JAS-25",type:"SALE",qty:4,price:1500}],cash:19500,non:0,others:""},
+ {si:1002,shift:"AM",customer:"Mang Ramon",cashier:"Cashier 2",lines:[{code:"PRM-50",type:"SALE",qty:3,price:2650}],cash:0,non:7950,others:"GCASH"},
+ {si:1003,shift:"AM",customer:"Carinderia ni Lita",cashier:"Cashier 1",lines:[{code:"DIN-25",type:"SALE",qty:6,price:1425},{code:"SIN-25",type:"RETURN",qty:1,price:1350}],cash:3000,non:0,others:"BALANCE"},
+];
+const TODAY=new Date().toLocaleDateString("en-CA");SEED.forEach(s=>s.date=TODAY);
+const SEEDLOG=[["08:02","Admin","Logged in"],["08:15","Cashier 1","Encoded SI 1001 (2 lines)"],["08:40","Cashier 2","Encoded SI 1002 (GCASH)"],["09:05","Cashier 1","Encoded SI 1003 (BALANCE)"]];
+const USERS={"Admin":"1234","Cashier 1":"1111","Cashier 2":"2222","Cashier 3":"3333","Cashier 4":"4444","Cashier 5":"5555","Cashier 6":"6666"};
+function useLS(k,i){const [v,s]=useState(()=>{try{const x=localStorage.getItem(k);return x?JSON.parse(x):i}catch(e){return i}});
+ const set=f=>s(p=>{const n=typeof f==="function"?f(p):f;try{localStorage.setItem(k,JSON.stringify(n))}catch(e){}return n});return[v,set]}
+function Login({onLogin}){const [u,setU]=useState("Cashier 1");const [p,setP]=useState("");const [e,setE]=useState("");
+ const go=()=>USERS[u]===p?onLogin(u):setE("Maling PIN");
+ return(<div><div className="r"><div><label>Account</label><select value={u} onChange={x=>{setU(x.target.value);setE("")}}>{Object.keys(USERS).map(k=><option key={k}>{k}</option>)}</select></div><div><label>PIN</label><input type="password" value={p} onChange={x=>setP(x.target.value)} onKeyDown={x=>x.key==="Enter"&&go()}/></div></div>{e&&<div style={{color:"var(--rd)",marginBottom:6}}>{e}</div>}<button className="pri" onClick={go}>Login</button></div>);}
+function App(){
+ const [user,setUser]=useState(null);const [tab,setTab]=useState("pos");
+ const [sales,setSales]=useLS("kv_sales",SEED);const [logs,setLogs]=useLS("kv_logs",SEEDLOG);
+ const [exp,setExp]=useLS("kv_exp",[{id:1,kind:"Expense",desc:"Delivery fuel",amt:850,by:"Admin"},{id:2,kind:"Other Income",desc:"Sack resale",amt:300,by:"Cashier 1"}]);
+ const [pays,setPays]=useLS("kv_pays",[]);
+ const [prods,setProds]=useLS("kv_prods",Object.fromEntries(Object.keys(PRICES).map(c=>[c,{name:NAMES[c],price:PRICES[c],begin:{"SIN-25":120,"JAS-25":80,"DIN-25":60,"PRM-50":40,"NFA-50":50,"BRK-25":30}[c]}])));
+ Object.keys(PRICES).forEach(c=>{delete PRICES[c];delete NAMES[c]});
+ Object.entries(prods).forEach(([c,p])=>{PRICES[c]=p.price;NAMES[c]=p.name});
+ const begin=Object.fromEntries(Object.entries(prods).map(([c,p])=>[c,p.begin]));
+ const [actual,setActual]=useLS("kv_act",{});
+ const log=a=>setLogs(l=>[...l,[new Date().toTimeString().slice(0,5),user,a]]);
+ const paid=s=>s.cash+s.non;
+ const ledger=useMemo(()=>sales.filter(s=>s.others==="BALANCE").map(s=>{const t=tot(s),p=paid(s),pp=pays.filter(x=>x.si===s.si).reduce((a,x)=>a+x.amt,0);const rem=t-p-pp;return{...s,t,p,pp,rem,status:rem<=0?"PAID":pp>0?"PARTIAL":"UNPAID"}}),[sales,pays]);
+ if(!user)return(<div className="login card"><h2>K&amp;V Gemini Rice Trading</h2><p style={{color:"var(--mu)"}}>POS demo – mag-login gamit ang account at PIN.</p>
+  <Login onLogin={u=>{setLogs(l=>[...l,[new Date().toTimeString().slice(0,5),u,"Logged in"]]);setUser(u);setTab("pos")}}/>
+  <div className="note" style={{marginTop:10}}>Demo PINs: Admin 1234 · Cashier 1 = 1111, Cashier 2 = 2222, hanggang Cashier 6 = 6666. Naka-save ang data sa browser na ito.</div></div>);
+ const admin=user==="Admin";
+ const tabs=[["pos","New Sale"],["sales",admin?"Sales List":"My Sales"],["inv","Inventory"],...(admin?[["daily","Daily Report"],["exp","Expenses / Income"],["prod","Products & Stock"]]:[]),["bal","Balance & Payments"],...(admin?[["logs","Activity Logs"]]:[])];
+ return(<div>
+  <div className="top"><b>K&amp;V Gemini Rice Trading</b><span className="pill">{user}</span><span style={{color:"var(--mu)",flex:1}}>Balagtas, Bulacan</span>{admin&&<button className="sm" onClick={()=>{try{["kv_sales","kv_logs","kv_exp","kv_pays","kv_act","kv_prods"].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}}>Reset demo data</button>}<button className="sm" onClick={()=>{log("Logged out");setUser(null)}}>Logout</button></div>
+  <nav>{tabs.map(([k,l])=><button key={k} className={tab===k?"on":""} onClick={()=>setTab(k)}>{l}</button>)}</nav>
+  <main>
+   {tab==="pos"&&<NewSale {...{user,sales,setSales,log,begin}}/>}
+   {tab==="sales"&&<SalesList admin={admin} sales={admin?sales:sales.filter(s=>s.cashier===user)}/>}
+   {tab==="inv"&&<Inventory {...{sales,begin,actual,setActual,admin}}/>}
+   {tab==="daily"&&<Daily {...{sales,pays,exp}}/>}
+   {tab==="exp"&&<Expenses {...{exp,setExp,user,log}}/>}
+   {tab==="bal"&&<Balance {...{ledger,pays,setPays,user,log}}/>}
+   {tab==="logs"&&<Logs logs={logs}/>}
+   {tab==="prod"&&<Products {...{prods,setProds,log}}/>}
+  </main></div>);
+}
+function NewSale({user,sales,setSales,log,begin}){
+ const nextSI=Math.max(...sales.map(s=>s.si))+1;
+ const blank={code:"SIN-25",type:"SALE",qty:1};
+ const [cust,setCust]=useState("");const [lines,setLines]=useState([{...blank}]);
+ const [method,setMethod]=useState("Cash");const [others,setOthers]=useState("");
+ const [cash,setCash]=useState(0);const [non,setNon]=useState(0);const [done,setDone]=useState(null);const [shift,setShift]=useState("AM");
+ const L=lines.map(l=>({...l,price:PRICES[l.code]}));
+ const total=L.reduce((a,l)=>a+lt(l),0);const pd=Number(cash)+Number(non);
+ const change=Math.max(0,pd-total),bal=Math.max(0,total-pd);
+ const sold=c=>sales.reduce((a,s)=>a+s.lines.filter(l=>l.code===c).reduce((b,l)=>b+(l.type==="SALE"?l.qty:-l.qty),0),0);
+ const errs=[];
+ Object.keys(PRICES).forEach(c=>{const q=L.filter(l=>l.code===c).reduce((a,l)=>a+(l.type==="SALE"?l.qty:-l.qty),0);const av=begin[c]-sold(c);if(q>av)errs.push(`Kulang ang stock ng ${c} (available: ${av})`)});
+ if(bal>0&&!cust.trim())errs.push("Lagyan ng pangalan ng customer kapag may balance");
+ const upd=(i,k,v)=>setLines(ls=>ls.map((l,j)=>j===i?{...l,[k]:v}:l));
+ const setM=m=>{setMethod(m);if(m==="Cash"){setCash(total);setNon(0);setOthers(o=>["BDO","GCASH"].includes(o)?"":o)}else{setCash(0);setNon(total);setOthers(m==="GCash"?"GCASH":"BDO")}};
+ const save=()=>{const s={si:nextSI,shift,date:TODAY,customer:cust||"Walk-in",cashier:user,lines:L,cash:Number(cash),non:Number(non),others:bal>0?"BALANCE":others};
+  setSales([...sales,s]);log(`Encoded SI ${s.si} (${L.length} line/s)`);setDone({...s,total,change,bal})};
+ if(done)return(<div className="grid"><div className="card"><h2>✔ Naka-save na ang transaction</h2><p>SI {done.si} – na-record sa Sales, Inventory, Daily Report at Activity Log (encoded by {done.cashier}).</p>
+  <button className="pri" onClick={()=>{setDone(null);setLines([{...blank}]);setCust("");setCash(0);setNon(0);setOthers("")}}>New Sale</button> <button className="noprint" onClick={()=>{try{window.print()}catch(e){}}}>🖨 Print Receipt</button></div><Receipt s={done}/></div>);
+ return(<div><div className="note">Flow: i-encode ang items → piliin ang payment → i-check ang receipt preview → Save &amp; Print. Auto-fill ang price mula sa Price List.</div>
+ <div className="grid"><div className="card"><h2>New Sale / Return</h2>
+  <div className="r c3"><div><label>SI Number</label><input value={nextSI} readOnly/></div><div><label>Cashier / Shift</label><div style={{display:"flex",gap:4}}><input value={user} readOnly/><select style={{width:70}} value={shift} onChange={e=>setShift(e.target.value)}><option>AM</option><option>PM</option></select></div></div><div><label>Customer</label><input value={cust} onChange={e=>setCust(e.target.value)} placeholder="Pangalan"/></div></div>
+  <h3>Items</h3>
+  {L.map((l,i)=><div key={i} className="r line" style={{gridTemplateColumns:"2fr 1.2fr .8fr 1fr auto",alignItems:"end"}}>
+   <div><label>Code</label><select value={l.code} onChange={e=>upd(i,"code",e.target.value)}>{Object.keys(PRICES).map(c=><option key={c} value={c}>{c} – {NAMES[c]}</option>)}</select></div>
+   <div><label>Type</label><select value={l.type} onChange={e=>upd(i,"type",e.target.value)}><option>SALE</option><option>RETURN</option></select></div>
+   <div><label>Qty</label><input type="number" min="1" value={l.qty} onChange={e=>upd(i,"qty",Math.max(1,+e.target.value))}/></div>
+   <div><label>Total</label><input readOnly value={P(lt(l))}/></div>
+   <button className="sm" disabled={lines.length<2} onClick={()=>setLines(ls=>ls.filter((_,j)=>j!==i))}>✕</button></div>)}
+  <button className="sm" onClick={()=>setLines([...lines,{...blank}])}>+ Add item</button>
+  <h3 style={{marginTop:14}}>Payment</h3>
+  <div style={{display:"flex",gap:6,marginBottom:8,flexWrap:"wrap"}}>{["Cash","GCash","BDO"].map(m=><button key={m} className={method===m?"on":""} onClick={()=>setM(m)}>{m}</button>)}</div>
+  <div className="r c3"><div><label>Cash received</label><input type="number" value={cash} onChange={e=>setCash(e.target.value)}/></div><div><label>Non-cash received</label><input type="number" value={non} onChange={e=>setNon(e.target.value)}/></div>
+   <div><label>Others</label><select value={bal>0?"BALANCE":others} onChange={e=>setOthers(e.target.value)}>{OTHERS.map(o=><option key={o} value={o}>{o||"—"}</option>)}</select></div></div>
+  <div className="stat" style={{marginBottom:8}}><div><span>Total due</span><b>{P(total)}</b></div><div><span>Change</span><b>{P(change)}</b></div><div><span>Balance due</span><b style={{color:bal>0?"var(--wn)":"inherit"}}>{P(bal)}</b></div></div>
+  {errs.map(e=><div key={e} style={{color:"var(--rd)",fontSize:12,marginBottom:4}}>⚠ {e}</div>)}<button className="pri" disabled={errs.length>0} onClick={save}>Save &amp; Print Receipt</button></div>
+  <Receipt s={{si:nextSI,customer:cust||"Walk-in",cashier:user,lines:L,cash:Number(cash),non:Number(non),total,change,bal,preview:true}}/></div></div>);
+}
+function Receipt({s}){
+ const total=s.total??tot(s),pd=s.cash+s.non;
+ return(<div className="card"><h3>Receipt {s.preview?"preview":""}</h3><div className="rc">
+  <div className="ct"><b>K&amp;V GEMINI RICE TRADING</b><br/>Balagtas, Bulacan</div><hr/>
+  <div className="l"><span>SI No: {s.si}</span><span>{(s.date?new Date(s.date+"T00:00"):new Date()).toLocaleDateString("en-PH")}</span></div>
+  <div>Customer: {s.customer}</div><div>Cashier: {s.cashier}</div><hr/>
+  {s.lines.map((l,i)=><div key={i} className="l"><span>{l.qty} x {l.code}{l.type==="RETURN"?" (RETURN)":""}</span><span>{P(lt(l))}</span></div>)}<hr/>
+  <div className="l"><b>TOTAL</b><b>{P(total)}</b></div>
+  <div className="l"><span>Cash</span><span>{P(s.cash)}</span></div><div className="l"><span>Non-cash</span><span>{P(s.non)}</span></div>
+  <div className="l"><span>Change</span><span>{P(Math.max(0,pd-total))}</span></div>
+  <div className="l"><span>Balance due</span><span>{P(Math.max(0,total-pd))}</span></div><hr/>
+  <div className="ct">Thank you for buying from K&amp;V Gemini Rice Trading! Please check your items before leaving.</div></div></div>);
+}
+function SalesList({sales,admin}){const [sel,setSel]=useState(null);const s0=sales.find(s=>s.si===sel);return(<div>{s0&&<div><Receipt s={s0}/><button className="noprint" onClick={()=>{try{window.print()}catch(e){}}}>🖨 Print</button> <button className="noprint" onClick={()=>setSel(null)}>Close</button></div>}<div className="card sc"><h2>{admin?"Sales (All Cashiers)":"My Sales"}</h2><table><thead><tr><th>SI</th><th>Customer</th><th>Cashier</th><th>Items</th><th className="n">Total</th><th className="n">Cash</th><th className="n">Non-cash</th><th>Others</th><th></th></tr></thead><tbody>
+ {sales.slice().reverse().map(s=><tr key={s.si}><td>{s.si}</td><td>{s.customer}</td><td>{s.cashier}</td><td>{s.lines.map(l=>`${l.qty} ${l.code}${l.type==="RETURN"?" (R)":""}`).join(", ")}</td><td className="n">{P(tot(s))}</td><td className="n">{P(s.cash)}</td><td className="n">{P(s.non)}</td><td>{s.others&&<span className={"tag"+(s.others==="BALANCE"?" w":"")}>{s.others}</span>}</td><td><button className="sm" onClick={()=>setSel(s.si)}>Receipt</button></td></tr>)}</tbody></table></div></div>);}
+function Inventory({sales,begin,actual,setActual,admin}){
+ const net=c=>sales.reduce((a,s)=>a+s.lines.filter(l=>l.code===c).reduce((b,l)=>b+(l.type==="SALE"?l.qty:-l.qty),0),0);
+ return(<div className="card sc"><h2>Inventory Monitoring</h2><div className="note">Expected = Beginning − Net Sold (ang RETURN ay nadadagdag pabalik sa stock). I-type ang physical count para makita ang shortage/excess.</div>
+ <table><thead><tr><th>Code</th><th>Product</th><th className="n">Beginning</th><th className="n">Net sold</th><th className="n">Expected</th><th className="n">Actual count</th><th className="n">Variance</th></tr></thead><tbody>
+ {Object.keys(PRICES).map(c=>{const e=begin[c]-net(c),a=actual[c];const v=a===undefined||a===""?null:a-e;return<tr key={c}><td>{c}</td><td>{NAMES[c]}</td><td className="n">{begin[c]}</td><td className="n">{net(c)}</td><td className="n">{e}</td>
+ <td className="n">{admin?<input style={{width:80}} type="number" value={a??""} onChange={ev=>setActual({...actual,[c]:ev.target.value===""?"":+ev.target.value})}/>:"—"}</td>
+ <td className="n">{!admin||v===null?"—":<span className={"tag"+(v<0?" d":v>0?" w":"")}>{v>0?"+":""}{v}</span>}</td></tr>})}</tbody></table></div>);
+}
+function Daily({sales:S,pays:PY,exp:EX}){const [day,setDay]=useState(TODAY);const sales=S.filter(s=>(s.date||TODAY)===day),pays=PY.filter(p=>(p.date||TODAY)===day),exp=EX.filter(e=>(e.date||TODAY)===day);
+ const t=sales.reduce((a,s)=>a+tot(s),0),cash=sales.reduce((a,s)=>a+s.cash,0),non=sales.reduce((a,s)=>a+s.non,0);
+ const bd=pays.reduce((a,p)=>a+(p.method==="Cash"?p.amt:0),0),bo=pays.reduce((a,p)=>a+(p.method!=="Cash"?p.amt:0),0);
+ const out=sales.reduce((a,s)=>a+(s.others==="BALANCE"?tot(s)-s.cash-s.non:0),0)-pays.reduce((a,p)=>a+p.amt,0);
+ const ex=exp.filter(e=>e.kind==="Expense").reduce((a,e)=>a+e.amt,0),inc=exp.filter(e=>e.kind!=="Expense").reduce((a,e)=>a+e.amt,0);
+ const by=o=>sales.filter(s=>s.others===o).reduce((a,s)=>a+s.non,0);
+ return(<div><div className="card" style={{maxWidth:240}}><label>Date</label><input type="date" value={day} onChange={e=>setDay(e.target.value)}/></div><div className="stat"><div><span>Total sales</span><b>{P(t)}</b></div><div><span>Cash sales</span><b>{P(cash)}</b></div><div><span>Non-cash sales</span><b>{P(non)}</b></div><div><span>Balance still due</span><b>{P(out)}</b></div></div>
+ <div className="grid"><div className="card"><h2>End-of-day cash count</h2><table><tbody>
+  <tr><td>Cash sales</td><td className="n">{P(cash)}</td></tr><tr><td>+ Balance payments (cash)</td><td className="n">{P(bd)}</td></tr><tr><td>+ Other income</td><td className="n">{P(inc)}</td></tr><tr><td>− Expenses</td><td className="n">{P(ex)}</td></tr>
+  <tr><td><b>Expected cash on hand</b></td><td className="n"><b>{P(cash+bd+inc-ex)}</b></td></tr></tbody></table></div>
+ <div className="card"><h2>Non-cash to verify</h2><table><tbody><tr><td>GCASH</td><td className="n">{P(by("GCASH"))}</td></tr><tr><td>BDO</td><td className="n">{P(by("BDO"))}</td></tr><tr><td>Balance payments (GCash/BDO)</td><td className="n">{P(bo)}</td></tr></tbody></table></div></div></div>);
+}
+function Expenses({exp,setExp,user,log}){
+ const [k,setK]=useState("Expense");const [d,setD]=useState("");const [a,setA]=useState("");
+ return(<div className="grid"><div className="card"><h2>Record Expense / Other Income</h2><div className="r c2"><div><label>Type</label><select value={k} onChange={e=>setK(e.target.value)}><option>Expense</option><option>Other Income</option></select></div><div><label>Amount</label><input type="number" value={a} onChange={e=>setA(e.target.value)}/></div></div>
+ <div className="r"><div><label>Description</label><input value={d} onChange={e=>setD(e.target.value)}/></div></div>
+ <button className="pri" onClick={()=>{if(!d||!a)return;setExp([...exp,{id:Date.now(),kind:k,desc:d,amt:+a,by:user,date:TODAY}]);log(`Recorded ${k.toLowerCase()}: ${d}`);setD("");setA("")}}>Save</button></div>
+ <div className="card sc"><h2>Today</h2><table><thead><tr><th>Type</th><th>Description</th><th className="n">Amount</th><th>By</th></tr></thead><tbody>{exp.map(e=><tr key={e.id}><td><span className={"tag"+(e.kind==="Expense"?" w":"")}>{e.kind}</span></td><td>{e.desc}</td><td className="n">{P(e.amt)}</td><td>{e.by}</td></tr>)}</tbody></table></div></div>);
+}
+function Balance({ledger,pays,setPays,user,log}){
+ const open=ledger.filter(l=>l.rem>0);
+ const [si,setSi]=useState("");const [amt,setAmt]=useState("");const [m,setM]=useState("Cash");
+ const sel=si||open[0]?.si;
+ return(<div><div className="note">Ang bayad sa balance ay naka-record dito lang, hindi bilang bagong SALE, kaya hindi nadodoble ang sales at inventory.</div>
+ <div className="grid"><div className="card sc"><h2>Balance Ledger</h2><table><thead><tr><th>SI</th><th>Customer</th><th className="n">Total</th><th className="n">Paid</th><th className="n">Remaining</th><th>Status</th></tr></thead><tbody>
+ {ledger.map(l=><tr key={l.si}><td>{l.si}</td><td>{l.customer}</td><td className="n">{P(l.t)}</td><td className="n">{P(l.p+l.pp)}</td><td className="n">{P(Math.max(0,l.rem))}</td><td><span className={"tag"+(l.status==="PAID"?"":l.status==="PARTIAL"?" w":" d")}>{l.status}</span></td></tr>)}
+ {!ledger.length&&<tr><td colSpan="6">Walang balance.</td></tr>}</tbody></table></div>
+ <div className="card"><h2>Record Balance Payment</h2>
+ <div className="r"><div><label>SI Number</label><select value={sel||""} onChange={e=>setSi(+e.target.value)}>{open.map(l=><option key={l.si} value={l.si}>SI {l.si} – {l.customer} ({P(l.rem)})</option>)}</select></div></div>
+ <div className="r c2"><div><label>Amount paid</label><input type="number" value={amt} onChange={e=>setAmt(e.target.value)}/></div><div><label>Method</label><select value={m} onChange={e=>setM(e.target.value)}><option>Cash</option><option>GCASH</option><option>BDO</option></select></div></div>
+ <button className="pri" disabled={!sel} onClick={()=>{if(!amt)return;setPays([...pays,{si:+sel,amt:+amt,method:m,by:user,date:TODAY}]);log(`Balance payment SI ${sel}: ${P(+amt)} (${m})`);setAmt("");setSi("")}}>Save payment</button>
+ {pays.length>0&&<div style={{marginTop:12}}><h3>Payments</h3>{pays.map((p,i)=><div key={i} style={{fontSize:13}}>SI {p.si} · {P(p.amt)} · {p.method} · {p.by}</div>)}</div>}</div></div></div>);
+}
+function Products({prods,setProds,log}){
+ const [n,setN]=useState({code:"",name:"",price:"",begin:""});const [add,setAdd]=useState({});
+ const up=(c,k,v)=>setProds(p=>({...p,[c]:{...p[c],[k]:v}}));
+ const code=n.code.trim().toUpperCase();const bad=!code||!n.name||!n.price||prods[code];
+ return(<div><div className="note">Dito ina-update ng Admin ang presyo at stock. Ang bagong presyo ay para sa susunod na sale lang; hindi nagbabago ang mga dating receipt.</div>
+ <div className="card sc"><h2>Price List &amp; Stock</h2><table><thead><tr><th>Code</th><th>Product</th><th className="n">Price</th><th className="n">Beginning stock</th><th>Stock-in</th></tr></thead><tbody>
+ {Object.entries(prods).map(([c,p])=><tr key={c}><td>{c}</td><td><input style={{minWidth:170}} value={p.name} onChange={e=>up(c,"name",e.target.value)}/></td>
+ <td className="n"><input style={{width:100}} type="number" value={p.price} onChange={e=>up(c,"price",+e.target.value)} onBlur={()=>log(`Updated price/name of ${c}`)}/></td><td className="n">{p.begin}</td>
+ <td><input style={{width:70}} type="number" value={add[c]||""} onChange={e=>setAdd({...add,[c]:e.target.value})}/> <button className="sm" onClick={()=>{const q=+add[c];if(!q)return;up(c,"begin",p.begin+q);log(`Stock-in ${q} x ${c}`);setAdd({...add,[c]:""})}}>Add</button></td></tr>)}</tbody></table></div>
+ <div className="card"><h2>Add New Product</h2><div className="r c3"><div><label>Code</label><input value={n.code} onChange={e=>setN({...n,code:e.target.value})}/></div><div><label>Product name</label><input value={n.name} onChange={e=>setN({...n,name:e.target.value})}/></div><div><label>Price</label><input type="number" value={n.price} onChange={e=>setN({...n,price:e.target.value})}/></div></div>
+ <div className="r c3"><div><label>Starting stock</label><input type="number" value={n.begin} onChange={e=>setN({...n,begin:e.target.value})}/></div></div>
+ {prods[code]&&<div style={{color:"var(--rd)",fontSize:12,marginBottom:6}}>⚠ May ganitong code na.</div>}
+ <button className="pri" disabled={bad} onClick={()=>{setProds(p=>({...p,[code]:{name:n.name,price:+n.price,begin:+n.begin||0}}));log(`Added product ${code}`);setN({code:"",name:"",price:"",begin:""})}}>Add product</button></div></div>);
+}
+function Logs({logs}){return(<div className="card sc"><h2>User Activity Log</h2><div className="note">Makikita ng Admin kung sinong cashier ang nag-encode ng bawat transaction. Live ang log habang gumagamit ka ng mockup.</div><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody>{logs.slice().reverse().map((l,i)=><tr key={i}><td>{l[0]}</td><td>{l[1]}</td><td>{l[2]}</td></tr>)}</tbody></table></div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
